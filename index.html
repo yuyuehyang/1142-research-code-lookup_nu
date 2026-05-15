@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="pageTitle">研究代碼查詢系統 | Research Code Query System</title>
+  <title>研究代碼查詢系統 | Research Code Query System</title>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <style>
     * {
@@ -20,28 +20,6 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      position: relative;
-    }
-
-    /* 語系切換按鈕樣式 */
-    .lang-switch {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      color: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      transition: all 0.3s;
-      backdrop-filter: blur(5px);
-    }
-
-    .lang-switch:hover {
-      background: rgba(255, 255, 255, 0.4);
     }
 
     .container {
@@ -54,17 +32,19 @@
     }
 
     h1 {
-      font-size: 28px;
+      font-size: 24px;
       color: #333;
       margin-bottom: 10px;
       text-align: center;
+      line-height: 1.4;
     }
 
     .subtitle {
       text-align: center;
       color: #999;
-      font-size: 14px;
+      font-size: 13px;
       margin-bottom: 40px;
+      line-height: 1.5;
     }
 
     .form-group {
@@ -104,7 +84,7 @@
       padding: 12px 24px;
       border: none;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.3s;
@@ -248,46 +228,42 @@
   </style>
 </head>
 <body>
-
-  <!-- 右上角切換語言按鈕 -->
-  <button class="lang-switch" onclick="toggleLanguage()" id="langBtn">English</button>
-
   <div class="container">
-    <h1 id="uiMainTitle">🔍 研究代碼查詢</h1>
-    <p class="subtitle" id="uiSubtitle">輸入你的學號即可查詢</p>
+    <h1>🔍 研究代碼查詢 / Research Code Query</h1>
+    <p class="subtitle">輸入學號即可查詢 / Enter Student ID to Query</p>
 
     <div class="form-group">
-      <label for="studentId" id="uiLabelStudentId">學號</label>
+      <label for="studentId">學號 / Student ID</label>
       <input
         type="text"
         id="studentId"
-        placeholder="例如: B12345678"
+        placeholder="例如/e.g.: B12345678"
         autocomplete="off"
       >
     </div>
 
     <div class="button-group">
-      <button class="btn-search" onclick="search()" id="uiBtnSearch">查詢</button>
-      <button class="btn-clear" onclick="clearForm()" id="uiBtnClear">清除</button>
+      <button class="btn-search" onclick="search()">查詢 / Search</button>
+      <button class="btn-clear" onclick="clearForm()">清除 / Clear</button>
     </div>
 
     <div class="loading" id="loading">
       <div class="spinner"></div>
-      <div class="loading-text" id="uiLoading">載入中...</div>
+      <div class="loading-text">載入中... / Loading...</div>
     </div>
 
     <div class="result" id="result">
       <div class="result-title" id="resultTitle"></div>
       <div class="result-item">
-        <span class="result-label" id="uiLabelName">姓名</span>
+        <span class="result-label">姓名 / Name</span>
         <span class="result-value" id="resultName"></span>
       </div>
       <div class="result-item">
-        <span class="result-label" id="uiLabelCourse">課程</span>
+        <span class="result-label">課程 / Course</span>
         <span class="result-value" id="resultCourse"></span>
       </div>
       <div class="result-item">
-        <span class="result-label" id="uiLabelCode">研究代碼</span>
+        <span class="result-label">研究代碼 / Research Code</span>
         <span class="result-value result-code" id="resultCode"></span>
       </div>
     </div>
@@ -300,79 +276,6 @@
 
     let data = [];
     let headers = [];
-    
-    // 預設語系為繁體中文
-    let currentLang = 'zh'; 
-
-    // 中英文對照字典
-    const i18n = {
-      zh: {
-        langBtn: 'English',
-        mainTitle: '🔍 研究代碼查詢',
-        subtitle: '輸入你的學號即可查詢',
-        labelStudentId: '學號',
-        placeholder: '例如: B12345678',
-        btnSearch: '查詢',
-        btnClear: '清除',
-        loading: '載入中...',
-        labelName: '姓名',
-        labelCourse: '課程',
-        labelCode: '研究代碼',
-        alertEmpty: '請輸入學號',
-        searchSuccess: '✓ 查詢成功',
-        searchFail: '✗ 查無資料'
-      },
-      en: {
-        langBtn: '繁體中文',
-        mainTitle: '🔍 Research Code Query',
-        subtitle: 'Enter your student ID to query',
-        labelStudentId: 'Student ID',
-        placeholder: 'e.g. B12345678',
-        btnSearch: 'Search',
-        btnClear: 'Clear',
-        loading: 'Loading...',
-        labelName: 'Name',
-        labelCourse: 'Course',
-        labelCode: 'Research Code',
-        alertEmpty: 'Please enter your Student ID',
-        searchSuccess: '✓ Query Successful',
-        searchFail: '✗ No Data Found'
-      }
-    };
-
-    // 更新介面語系的函數
-    function updateUI() {
-      const lang = i18n[currentLang];
-      
-      document.getElementById('langBtn').textContent = lang.langBtn;
-      document.getElementById('uiMainTitle').textContent = lang.mainTitle;
-      document.getElementById('uiSubtitle').textContent = lang.subtitle;
-      document.getElementById('uiLabelStudentId').textContent = lang.labelStudentId;
-      document.getElementById('studentId').placeholder = lang.placeholder;
-      document.getElementById('uiBtnSearch').textContent = lang.btnSearch;
-      document.getElementById('uiBtnClear').textContent = lang.btnClear;
-      document.getElementById('uiLoading').textContent = lang.loading;
-      document.getElementById('uiLabelName').textContent = lang.labelName;
-      document.getElementById('uiLabelCourse').textContent = lang.labelCourse;
-      document.getElementById('uiLabelCode').textContent = lang.labelCode;
-
-      // 如果當前已經有顯示查詢結果，切換語言時一併更新標題狀態
-      const resultDiv = document.getElementById('result');
-      if (resultDiv.classList.contains('show')) {
-        const resultTitle = document.getElementById('resultTitle');
-        if (resultDiv.classList.contains('success')) {
-          resultTitle.textContent = lang.searchSuccess;
-        } else if (resultDiv.classList.contains('error')) {
-          resultTitle.textContent = lang.searchFail;
-        }
-      }
-    }
-
-    // 切換語言按鈕觸發事件
-    function toggleLanguage() {
-      currentLang = currentLang === 'zh' ? 'en' : 'zh';
-      updateUI();
-    }
 
     function loadData() {
       Papa.parse(CSV_URL, {
@@ -406,7 +309,7 @@
       const loading = document.getElementById('loading');
 
       if (!studentId) {
-        alert(i18n[currentLang].alertEmpty);
+        alert('請輸入學號 / Please enter Student ID');
         return;
       }
 
@@ -429,7 +332,7 @@
 
       for (let row of data) {
         if (row[idIndex] && row[idIndex].trim().toUpperCase() === studentId) {
-          document.getElementById('resultTitle').textContent = i18n[currentLang].searchSuccess;
+          document.getElementById('resultTitle').textContent = '✓ 查詢成功 / Query Successful';
           document.getElementById('resultName').textContent = row[nameIndex] || '-';
           document.getElementById('resultCourse').textContent = row[courseIndex] || '-';
           document.getElementById('resultCode').textContent = row[codeIndex] || '-';
@@ -439,7 +342,7 @@
         }
       }
 
-      document.getElementById('resultTitle').textContent = i18n[currentLang].searchFail;
+      document.getElementById('resultTitle').textContent = '✗ 查無資料 / No Data Found';
       document.getElementById('resultName').textContent = '-';
       document.getElementById('resultCourse').textContent = '-';
       document.getElementById('resultCode').textContent = '-';
@@ -457,11 +360,7 @@
       if (e.key === 'Enter') search();
     });
 
-    // 網頁載入時初始化
-    window.addEventListener('load', () => {
-      loadData();
-      updateUI(); // 初始化介面語言
-    });
+    window.addEventListener('load', loadData);
   </script>
 </body>
 </html>
